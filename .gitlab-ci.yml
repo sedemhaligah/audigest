@@ -1,0 +1,123 @@
+image: "thlmylab/swakkd:stable"
+
+variables:
+  DOMAIN: "edu.k8s.th-luebeck.dev"
+  DEPLOY: "yes"
+  BACKEND_MODULE: "app.main"
+
+stages:
+- prepare
+- build
+- test
+- deploy
+- destroy
+
+# --- Prepare: K8s image pull secret (keeping what prof already had in the repo to make it easier for me)
+credentials:
+  stage: prepare
+  rules:
+    - if: '$DEPLOY == "yes"'
+  script:
+    - kubectl delete secret gitlab-registry-$CI_PROJECT_ID || true
+    - >
+      kubectl create secret docker-registry gitlab-registry-$CI_PROJECT_ID
+      --docker-server=$CI_REGISTRY
+      --docker-username=image-registry
+      --docker-password=$CI_REGISTRY_TOKEN
+
+# --- Build images (frontend & backend). Postgres uses public image so we doont need to build hre.
+backend-img:
+  stage: build
+  image: docker:28-dind
+  services: ["docker:28-dind"]
+  rules:
+    - if: '$DEPLOY == "yes"'
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -f backend/Dockerfile -t "$CI_REGISTRY_IMAGE/backend-$CI_COMMIT_REF_NAME:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/backend-$CI_COMMIT_REF_NAME:latest"
+
+frontend-img:
+  stage: build
+  image: docker:28-dind
+  services: ["docker:28-dind"]
+  rules:
+    - if: '$DEPLOY == "yes"'
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -f frontend/Dockerfile -t "$CI_REGISTRY_IMAGE/frontend-$CI_COMMIT_REF_NAME:latest" .
+    - docker push "$CI_REGISTRY_IMAGE/frontend-$CI_COMMIT_REF_NAME:latest"
+
+# --- Test:
+backend-test:
+  stage: test
+  image: python:3.11
+  rules:
+    - if: '$DEPLOY == "yes"'
+  before_script:
+    - cd backend
+    - python -V
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+    # trying to avoid using postgre in the test stage
+    - export DATABASE_URL="sqlite+aiosqlite:///./test.db"
+    - export PYTHONPATH="$CI_PROJECT_DIR:$CI_PROJECT_DIR/backend:$PYTHONPATH"
+  script:
+    - python -c "import importlib, os; importlib.import_module(os.environ['BACKEND_MODULE'])"
+
+
+
+
+# --- Deploy: Postgres (StatefulSet + Services)
+postgres:
+  stage: deploy
+  needs: []
+  rules:
+    - if: '$DEPLOY == "yes"'
+  script:
+    - mo deploy/postgres.yaml | kubectl apply -f -
+
+# --- Deploy: Kubernetes Secret from GitLab CI/CD variables
+create-secrets:
+  stage: deploy
+  needs: []
+  rules:
+    - if: '$DEPLOY == "yes"'
+  script:
+    - kubectl delete secret audigest-secrets || true
+    - |
+      kubectl create secret generic audigest-secrets \
+        --from-literal=mylab_api_key="$MYLAB_API_KEY" \
+        --from-literal=database_url="$DATABASE_URL" \
+        --from-literal=secret_key="$SECRET_KEY"
+
+# --- Deploy: Backend (Service + Deployment)
+backend:
+  stage: deploy
+  needs: ["backend-img", "postgres"]
+  rules:
+    - if: '$DEPLOY == "yes"'
+  script:
+    # delete then apply to allow renames/changes during branch switches - idempotent
+    - mo deploy/backend.yaml | kubectl delete -f - || true
+    - mo deploy/backend.yaml | kubectl apply -f -
+
+# --- Deploy: Frontend (Service + Deployment)
+frontend:
+  stage: deploy
+  needs: ["frontend-img", "backend"]
+  rules:
+    - if: '$DEPLOY == "yes"'
+  script:
+    - mo deploy/frontend.yaml | kubectl delete -f - || true
+    - mo deploy/frontend.yaml | kubectl apply -f -
+
+# --- Ingress (manual)
+ingress:
+  stage: deploy
+  rules:
+    - if: '$DEPLOY == "yes"'
+  when: manual
+  script:
+    - HOST=audigest-$CI_PROJECT_ID.$DOMAIN mo deploy/Ingress.yaml | kubectl apply -f -
+

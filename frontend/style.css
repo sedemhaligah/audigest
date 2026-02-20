@@ -1,0 +1,229 @@
+/* ========== Base / Layout ========== */
+:root{
+    --bg: #0f1115;
+    --bg-soft: #151821;
+    --panel: #1b1f2a;
+    --panel-2: #202638;
+    --text: #e9efff;
+    --muted: #a3b1d1;
+    --accent: #7aa2ff;
+    --danger: #ff6b6b;
+    --ok: #39d98a;
+    --shadow: 0 8px 24px rgba(0,0,0,.35);
+    --radius: 14px;
+  }
+  
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+  }
+  
+  /* widen main area (Streamlit "wide" still leaves margins) */
+  .block-container{
+    padding-top: 1.2rem !important;
+    padding-bottom: 2rem !important;
+    max-width: 1400px !important;
+  }
+  
+  /* headings */
+  h1, h2, h3, h4 {
+    letter-spacing: .2px;
+    color: var(--text) !important;
+  }
+  h1 { font-weight: 800; margin-bottom: .5rem; }
+  h2, h3 { font-weight: 700; }
+  
+  /* captions */
+  .small, .caption, .stCaption, .st-emotion-cache-129k401 {
+    color: var(--muted) !important;
+  }
+  
+  /* ========== Sidebar ========== */
+  section[data-testid="stSidebar"] {
+    background: var(--bg-soft) !important;
+    border-right: 1px solid rgba(255,255,255,.06);
+  }
+  section[data-testid="stSidebar"] .block-container{
+    padding: 1rem .8rem 2rem !important;
+  }
+  
+  /* Sidebar cards */
+  .stAlert, .stSuccess, .stWarning {
+    background: var(--panel) !important;
+    border: 1px solid rgba(255,255,255,.08) !important;
+    border-radius: var(--radius) !important;
+    box-shadow: var(--shadow);
+  }
+  
+  /* Sessions "chat list" */
+  .sidebar-session-row{
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: var(--radius);
+    padding: .75rem .9rem;
+    margin-bottom: .6rem;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform .05s ease, border-color .2s ease, background .2s ease;
+  }
+  .sidebar-session-row:hover{
+    transform: translateY(-1px);
+    border-color: rgba(122,162,255,.35);
+    background: #1e2433;
+  }
+  .sidebar-session-title{
+    font-weight: 700;
+    color: var(--text);
+  }
+  .sidebar-session-meta{
+    color: var(--muted);
+    font-size: .85rem;
+    margin-top: .15rem;
+  }
+  .sidebar-session-preview{
+    color: #c7d2f3;
+    opacity: .85;
+    margin-top: .35rem;
+    font-size: .92rem;
+    line-height: 1.3;
+  }
+  
+  /* ========== Inputs / Buttons ========== */
+  input[type="text"], input[type="password"], textarea, .stTextInput > div > div > input {
+    background: var(--panel) !important;
+    border: 1px solid rgba(255,255,255,.08) !important;
+    color: var(--text) !important;
+    border-radius: 12px !important;
+  }
+  
+  div[data-baseweb="select"] > div {
+    background: var(--panel) !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(255,255,255,.08) !important;
+  }
+  
+  /* Buttons */
+  button[kind="primary"]{
+    background: linear-gradient(135deg, var(--accent), #9bb8ff) !important;
+    color: #0b1020 !important;
+    font-weight: 800 !important;
+    border: none !important;
+    border-radius: 12px !important;
+    box-shadow: 0 6px 18px rgba(122,162,255,.35) !important;
+  }
+  button[kind="secondary"]{
+    background: var(--panel) !important;
+    color: var(--text) !important;
+    border: 1px solid rgba(255,255,255,.08) !important;
+    border-radius: 12px !important;
+  }
+  button:focus { outline: none !important; box-shadow: 0 0 0 2px rgba(122,162,255,.35) !important; }
+  
+  /* Icon-only buttons (delete, refresh) */
+  button:has(> p:empty), .icon-btn { 
+    padding: .55rem .65rem !important; 
+    min-width: 36px;
+  }
+  
+  /* ========== Uploader Card ========== */
+  [data-testid="stFileUploader"] {
+    background: var(--panel);
+    border: 1px dashed rgba(255,255,255,.15);
+    border-radius: var(--radius);
+    padding: .8rem .9rem;
+    box-shadow: var(--shadow);
+  }
+  
+  /* ========== Results Cards ========== */
+  .results-card{
+    background: var(--panel-2);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  
+  /* Make Streamlit text areas look like cards */
+  div[data-testid="stTextArea"] {
+    background: var(--panel-2);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: var(--radius);
+    padding: .5rem .6rem;
+    box-shadow: var(--shadow);
+  }
+  div[data-testid="stTextArea"] textarea {
+    background: transparent !important;
+    color: var(--text) !important;
+    border: none !important;
+  }
+  
+  /* Section dividers */
+  hr, .stMarkdown hr {
+    border: none; height: 1px; background: rgba(255,255,255,.08);
+    margin: 1rem 0;
+  }
+  
+  /* ========== Alerts ========== */
+  .stToast, .stNotification {
+    background: var(--panel) !important;
+    color: var(--text) !important;
+    border-radius: 12px !important;
+  }
+  
+  /* Success / danger accents */
+  .success {
+    color: var(--ok);
+  }
+  .danger {
+    color: var(--danger);
+  }
+  
+  /* ========== Tables (if any) ========== */
+  [data-testid="stTable"] tbody tr {
+    background: var(--panel) !important;
+  }
+  [data-testid="stTable"] td, 
+  [data-testid="stTable"] th{
+    border-color: rgba(255,255,255,.06) !important;
+  }
+  
+  /* ========== Scrollbars ========== */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #3a4664 transparent;
+  }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-thumb {
+    background: #3a4664; border-radius: 10px;
+    border: 2px solid transparent; background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-track { background: transparent; }
+  
+  /* ========== Responsive tweaks ========== */
+  @media (max-width: 1024px) {
+    .block-container { max-width: 96% !important; }
+    section[data-testid="stSidebar"] .block-container {
+      padding: .8rem .6rem 1.2rem !important;
+    }
+  }
+  @media (max-width: 640px) {
+    .block-container { padding-left: .7rem !important; padding-right: .7rem !important; }
+    button { width: 100% !important; }
+  }
+  
+  /* ========== Nice little header pill ========== */
+  .st-emotion-cache-10trblm, .st-emotion-cache-16idsys { /* common h1 wrappers */
+    display: inline-block;
+    background: linear-gradient(180deg, rgba(122,162,255,.18), rgba(122,162,255,0));
+    padding: .4rem .75rem;
+    border-radius: 12px;
+  }
+  
+  /* ========== Utility classes you can use in st.markdown() ========== */
+  .card { background: var(--panel); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius); padding: 1rem; box-shadow: var(--shadow); }
+  .m-0{margin:0}.mt-1{margin-top:.5rem}.mt-2{margin-top:1rem}.mt-3{margin-top:1.5rem}
+  .mb-1{margin-bottom:.5rem}.mb-2{margin-bottom:1rem}.mb-3{margin-bottom:1.5rem}
+  .p-1{padding:.5rem}.p-2{padding:1rem}.p-3{padding:1.5rem}
+  .text-muted{color:var(--muted)}
+  

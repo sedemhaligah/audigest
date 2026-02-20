@@ -1,0 +1,35 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ CI_COMMIT_REF_NAME }}-ingress
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: "letsencrypt"          #chrome kept redirecting me to https and had invalid credentials. this helps bypass that
+    acme.cert-manager.io/http01-edit-in-place: "true"
+    #nginx.ingress.kubernetes.io/rewrite-target: "/$2"
+    nginx.ingress.kubernetes.io/proxy-body-size: "200m"  #after using ingress, the file upload size was being rejected for large files.
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: {{ HOST }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ CI_COMMIT_REF_NAME }}-frontend
+                port:
+                  number: 80
+          - path: /api                                   # "/api/*" to backend
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ CI_COMMIT_REF_NAME }}-backend          
+                port:
+                 number: 8000   
+  tls:
+    - hosts: [ {{ HOST }} ]
+      secretName: {{ CI_COMMIT_REF_NAME }}-ingress-tls
