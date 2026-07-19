@@ -32,5 +32,12 @@ spec:
             - containerPort: 8000
           env:
             - name: DATABASE_URL
-              value: postgresql+asyncpg://audigest:password@{{ CI_COMMIT_REF_NAME }}-postgres-svc:5432/audigest
-            - { name: SECRET_KEY, value: "supersecret" }
+              valueFrom:
+                secretKeyRef:
+                  name: audigest-secrets
+                  key: database_url
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: audigest-secrets
+                  key: secret_key
